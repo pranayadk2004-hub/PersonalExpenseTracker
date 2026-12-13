@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Expense Form</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body { background: #f1f5f9; }
+        .form-card {
+            max-width: 600px;
+            margin: 45px auto;
+            border: none;
+            border-radius: 15px;
+        }
+        .heading {
+            background: #2563eb;
+            color: white;
+            padding: 22px;
+            border-radius: 15px 15px 0 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="card shadow form-card">
+
+        <div class="heading text-center">
+            <h2>{{ "Edit Expense" if expense else "Add Expense" }}</h2>
+            <p class="mb-0">Personal Expense Tracker</p>
+        </div>
+
+        <div class="card-body p-4">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST"
+                  action="{{ url_for('update_expense', expense_id=expense.id) if expense else url_for('save_expense') }}">
+
+                <div class="mb-3">
+                    <label class="form-label">Expense Title *</label>
+                    <input type="text" name="title" class="form-control"
+                           maxlength="100" required
+                           value="{{ expense.title if expense else '' }}"
+                           placeholder="Example: Grocery Shopping">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Amount (₹) *</label>
+                    <input type="number" name="amount" class="form-control"
+                           min="0.01" step="0.01" required
+                           value="{{ expense.amount if expense else '' }}"
+                           placeholder="Enter amount">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Category *</label>
+                    <select name="category" class="form-select" required>
+                        <option value="">Select category</option>
+                        {% for category in categories %}
+                            <option value="{{ category }}"
+                                {% if expense and expense.category == category %}selected{% endif %}>
+                                {{ category }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Date *</label>
+                    <input type="date" name="date" class="form-control"
+                           required
+                           value="{{ expense.expense_date if expense else '' }}">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Payment Method</label>
+                    <select name="payment" class="form-select">
+                        <option value="">Select payment method</option>
+                        {% for method in payment_methods %}
+                            <option value="{{ method }}"
+                                {% if expense and expense.payment == method %}selected{% endif %}>
+                                {{ method }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea name="description" class="form-control"
+                              rows="3"
+                              placeholder="Optional details">{{ expense.description if expense else '' }}</textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    {{ "Update Expense" if expense else "Save Expense" }}
+                </button>
+
+                <a href="{{ url_for('dashboard') }}"
+                   class="btn btn-outline-secondary w-100 mt-2">
+                    Back to Dashboard
+                </a>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
