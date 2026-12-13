@@ -384,9 +384,8 @@ def delete_expense(expense_id):
 
     return redirect(url_for("dashboard"))
 
-
+    init_db()
 # ---------------- RUN APPLICATION ----------------
 
 if __name__ == "__main__":
-    init_db()
     app.run(debug=True)
